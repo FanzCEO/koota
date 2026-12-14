@@ -1,9 +1,12 @@
 name: Build documentation and deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
 
 # Cancel previous run (see: https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#concurrency)
 concurrency:
@@ -12,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (github.ref == 'refs/heads/main') }}
     uses: pmndrs/docs/.github/workflows/build.yml@v4
     with:
       mdx: 'docs'
@@ -24,7 +27,7 @@ jobs:
       discord: 'https://discord.com/channels/740090768164651008/1282082309335552043'
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (github.ref == 'refs/heads/main') }}
     needs: build
     runs-on: ubuntu-latest
 
